@@ -55,6 +55,10 @@ class Medico(models.Model):
         null=False,
     )
 
+    @property
+    def is_authenticated(self):
+        return True
+
     def __str__(self):
         return f"{self.nome_completo} - CRM {self.crm}"
 
@@ -144,9 +148,9 @@ class CodigoCID(models.Model):
 
 class Diagnostico(models.Model):
     STATUS_CHOICES = [
-        ('em_investigacao', 'Em investigação'),
-        ('confirmado', 'Confirmado'),
-        ('descartado', 'Descartado'),
+        ('INVESTIGACAO', 'Em investigação'),
+        ('CONFIRMADO', 'Confirmado'),
+        ('DESCARTADO', 'Descartado'),
     ]
 
     id_diagnostico = models.AutoField(
@@ -185,7 +189,7 @@ class Diagnostico(models.Model):
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
-        default='em_investigacao',
+        default='INVESTIGACAO',
         null=False,
         blank=False,
     )
