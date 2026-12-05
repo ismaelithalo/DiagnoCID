@@ -10,22 +10,34 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carrega variáveis de ambiente do arquivo .env na raiz do repositório
+load_dotenv(BASE_DIR.parent / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-)9(bhrop3on=h4m9s!z_0&g1-56rtc^ire%e*b+(foz#(&c=s%'
+SECRET_KEY = os.getenv(
+    'SECRET_KEY',
+    'django-insecure-)9(bhrop3on=h4m9s!z_0&g1-56rtc^ire%e*b+(foz#(&c=s%',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -38,6 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
     'api',
 ]
 
@@ -127,3 +140,29 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Django REST Framework & Swagger (drf-spectacular)
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'DiagnoCID API',
+    'DESCRIPTION': 'API RESTful integrada à WHO ICD-API para gerenciamento de médicos, pacientes, códigos CID e diagnósticos.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
+
+
+# WHO ICD-API (OAuth 2.0)
+WHO_ICD_CLIENT_ID = os.getenv('WHO_ICD_CLIENT_ID', '')
+WHO_ICD_CLIENT_SECRET = os.getenv('WHO_ICD_CLIENT_SECRET', '')
+WHO_ICD_TOKEN_URL = os.getenv(
+    'WHO_ICD_TOKEN_URL',
+    'https://icdaccessmanagement.who.int/connect/token',
+)
+WHO_ICD_API_BASE_URL = os.getenv(
+    'WHO_ICD_API_BASE_URL',
+    'https://id.who.int/icd',
+)
