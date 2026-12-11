@@ -22,7 +22,12 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from api.views import api_root
+
 urlpatterns = [
+    # Raiz informativa e health check
+    path('', api_root, name='api-root'),
+
     # Rotas versionadas da API
     path('api/v1/', include('api.urls', namespace='api')),
 

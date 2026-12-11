@@ -158,6 +158,11 @@ class DiagnoCIDApiTests(APITestCase):
         self.assertEqual(sug_resp.data['sugestoes_base_local'][0]['codigo'], '1D2Z')
 
     def test_documentacao_swagger_e_schema_publicos(self):
+        root_resp = self.client.get('/')
+        self.assertEqual(root_resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(root_resp.data['status'], 'online')
+        self.assertIn('swagger', root_resp.data['docs'])
+
         schema_resp = self.client.get('/api/v1/schema/')
         self.assertEqual(schema_resp.status_code, status.HTTP_200_OK)
 

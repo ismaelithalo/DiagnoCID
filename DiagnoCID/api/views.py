@@ -5,7 +5,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import filters, mixins, permissions, status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
 
 from api.filters import CodigoCIDFilter, DiagnosticoFilter, PacienteFilter
@@ -26,6 +26,28 @@ from api.services.who_icd import (
     buscar_subtipos_oms,
     obter_ou_importar_cid,
 )
+
+
+@extend_schema(exclude=True)
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([permissions.AllowAny])
+def api_root(request):
+    return Response(
+        {
+            'name': 'DiagnoCID API',
+            'version': '1.0.0',
+            'status': 'online',
+            'docs': {
+                'swagger': request.build_absolute_uri('/api/v1/docs/'),
+                'redoc': request.build_absolute_uri('/api/v1/redoc/'),
+                'schema': request.build_absolute_uri('/api/v1/schema/'),
+            },
+            'endpoints': {
+                'api_v1': request.build_absolute_uri('/api/v1/'),
+            },
+        }
+    )
 
 
 class MedicoViewSet(
